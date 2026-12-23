@@ -1,4 +1,5 @@
 import { PRIORITY_OPTIONS, STATUS_OPTIONS } from '../../constants/issue'
+import { SearchIcon } from '../../components/Icons'
 import type { IssuePriority, IssueStatus } from '../../types/issue'
 import type { User } from '../../types/user'
 import type { IssueFilters, IssueSortOption } from './issueFiltering'
@@ -29,13 +30,16 @@ export function IssueFilterBar({
     <div className="issue-filter-bar">
       <div className="field issue-filter-search">
         <label htmlFor="issue-search">Search issues</label>
-        <input
-          id="issue-search"
-          type="search"
-          placeholder="Search by title or description"
-          value={filters.search}
-          onChange={(event) => onFiltersChange({ ...filters, search: event.target.value })}
-        />
+        <div className="search-input">
+          <SearchIcon />
+          <input
+            id="issue-search"
+            type="search"
+            placeholder="Search by title or description"
+            value={filters.search}
+            onChange={(event) => onFiltersChange({ ...filters, search: event.target.value })}
+          />
+        </div>
       </div>
       <div className="field">
         <label htmlFor="issue-filter-status">Status</label>

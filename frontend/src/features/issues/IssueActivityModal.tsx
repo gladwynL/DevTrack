@@ -45,14 +45,14 @@ export function IssueActivityModal({
   }, [issueId])
 
   return (
-    <Modal title={`Activity — ${issueTitle}`} onClose={onClose}>
+    <Modal title={`Activity — ${issueTitle}`} onClose={onClose} placement="side">
       {activity === null && !error && <LoadingState label="Loading activity…" />}
       {error && <ErrorMessage message={error} />}
       {activity !== null && activity.length === 0 && <EmptyState title="No activity yet" />}
       {activity !== null && activity.length > 0 && (
         <ul className="activity-list">
           {activity.map((entry) => (
-            <li key={entry.id} className="activity-row">
+            <li key={entry.id} className={`activity-row activity-${entry.event_type}`}>
               <span className="activity-text">{describeActivity(entry, usersById)}</span>
               <time className="activity-time" dateTime={entry.created_at}>
                 {formatDateTime(entry.created_at)}

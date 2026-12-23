@@ -14,6 +14,7 @@ import { LoadingState } from '../components/LoadingState'
 import { ErrorMessage } from '../components/ErrorMessage'
 import { EmptyState } from '../components/EmptyState'
 import { Button } from '../components/Button'
+import { ArrowLeftIcon, PlusIcon } from '../components/Icons'
 import { Modal } from '../components/Modal'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import { ProjectForm } from '../features/projects/ProjectForm'
@@ -22,6 +23,7 @@ import { AddMemberForm } from '../features/members/AddMemberForm'
 import { IssueRow } from '../features/issues/IssueRow'
 import { IssueForm } from '../features/issues/IssueForm'
 import { IssueFilterBar } from '../features/issues/IssueFilterBar'
+import { StatusLine } from '../features/issues/StatusLine'
 import { IssueActivityModal } from '../features/issues/IssueActivityModal'
 import {
   DEFAULT_ISSUE_FILTERS,
@@ -176,10 +178,18 @@ export function ProjectDetailPage() {
   }
 
   if (loading) {
-    return <LoadingState label="Loading project…" />
+    return (
+      <div className="wrap page-body">
+        <LoadingState label="Loading project…" />
+      </div>
+    )
   }
   if (error) {
-    return <ErrorMessage message={error} />
+    return (
+      <div className="wrap page-body">
+        <ErrorMessage message={error} />
+      </div>
+    )
   }
   if (!project) {
     return null
@@ -187,92 +197,112 @@ export function ProjectDetailPage() {
 
   return (
     <div className="project-detail">
-      <button type="button" className="back-link" onClick={() => navigate('/dashboard')}>
-        ← Back to dashboard
-      </button>
-
-      <div className="page-header">
-        <div>
-          <h1>{project.name}</h1>
-          <p className="project-detail-description">
-            {project.description || 'No description yet.'}
-          </p>
-        </div>
-        {isOwner && (
-          <div className="page-header-actions">
-            <Button type="button" variant="secondary" onClick={() => setEditingProject(true)}>
-              Edit project
-            </Button>
-            <Button type="button" variant="danger" onClick={() => setConfirmDeleteProject(true)}>
-              Delete project
-            </Button>
+      <div className="sign">
+        <div className="wrap">
+          <button type="button" className="sign-link" onClick={() => navigate('/dashboard')}>
+            <ArrowLeftIcon />
+            Back to dashboard
+          </button>
+          <div className="sign-row">
+            <div>
+              <h1>{project.name}</h1>
+              <p className="sign-note">{project.description || 'No description yet.'}</p>
+            </div>
+            {isOwner && (
+              <div className="sign-actions">
+                <Button type="button" variant="secondary" onClick={() => setEditingProject(true)}>
+                  Edit project
+                </Button>
+                <Button
+                  type="button"
+                  variant="danger"
+                  onClick={() => setConfirmDeleteProject(true)}
+                >
+                  Delete project
+                </Button>
+              </div>
+            )}
           </div>
-        )}
+          {issues.length > 0 && <StatusLine issues={issues} />}
+        </div>
       </div>
 
-      <section className="panel">
-        <div className="panel-header">
-          <h2>Members</h2>
-          {isOwner && (
-            <Button type="button" onClick={() => setShowAddMember(true)}>
-              Add member
+      <div className="wrap page-body project-columns-layout">
+        <section className="issues-section">
+          <div className="section-header">
+            <h2>Issues</h2>
+            <Button type="button" onClick={() => setCreatingIssue(true)}>
+              <PlusIcon />
+              New issue
             </Button>
+          </div>
+
+          {issues.length > 0 && (
+            <IssueFilterBar
+              filters={filters}
+              onFiltersChange={setFilters}
+              sort={sort}
+              onSortChange={setSort}
+              members={memberUsers}
+            />
           )}
-        </div>
-        <MemberList
-          members={members}
-          usersById={usersById}
-          currentUserId={user?.id ?? ''}
-          canManage={isOwner}
-          onRemove={handleRemoveMember}
-          removingUserId={removingUserId}
-        />
-      </section>
 
-      <section className="panel">
-        <div className="panel-header">
-          <h2>Issues</h2>
-          <Button type="button" onClick={() => setCreatingIssue(true)}>
-            New issue
-          </Button>
-        </div>
+          {issues.length === 0 ? (
+            <EmptyState
+              title="No issues yet"
+              description="Create the first issue to start tracking work."
+            />
+          ) : visibleIssues.length === 0 ? (
+            <EmptyState
+              title="No issues match your filters"
+              description="Try a different search term or clear the filters above."
+            />
+          ) : (
+            <div className="issue-table">
+              <div className="issue-columns" aria-hidden="true">
+                <span>Issue</span>
+                <span>Status</span>
+                <span>Priority</span>
+                <span>Assignee</span>
+                <span>Updated</span>
+              </div>
+              <ul className="issue-list">
+                {visibleIssues.map((issue) => (
+                  <IssueRow
+                    key={issue.id}
+                    issue={issue}
+                    assignee={issue.assignee_id ? (usersById.get(issue.assignee_id) ?? null) : null}
+                    onEdit={() => setEditingIssue(issue)}
+                    onDelete={() => setConfirmDeleteIssue(issue)}
+                    onViewActivity={() => setViewingActivityIssue(issue)}
+                    deleting={deletingIssueId === issue.id}
+                  />
+                ))}
+              </ul>
+            </div>
+          )}
+        </section>
 
-        {issues.length > 0 && (
-          <IssueFilterBar
-            filters={filters}
-            onFiltersChange={setFilters}
-            sort={sort}
-            onSortChange={setSort}
-            members={memberUsers}
+        <section className="members-section">
+          <div className="section-header">
+            <h2>Members</h2>
+            {isOwner && (
+              <Button type="button" variant="secondary" onClick={() => setShowAddMember(true)}>
+                <PlusIcon />
+                Add member
+              </Button>
+            )}
+          </div>
+          <MemberList
+            members={members}
+            usersById={usersById}
+            currentUserId={user?.id ?? ''}
+            canManage={isOwner}
+            onRemove={handleRemoveMember}
+            removingUserId={removingUserId}
           />
-        )}
-
-        {issues.length === 0 ? (
-          <EmptyState
-            title="No issues yet"
-            description="Create the first issue to start tracking work."
-          />
-        ) : visibleIssues.length === 0 ? (
-          <EmptyState
-            title="No issues match your filters"
-            description="Try a different search term or clear the filters above."
-          />
-        ) : (
-          <ul className="issue-list">
-            {visibleIssues.map((issue) => (
-              <IssueRow
-                key={issue.id}
-                issue={issue}
-                assignee={issue.assignee_id ? (usersById.get(issue.assignee_id) ?? null) : null}
-                onEdit={() => setEditingIssue(issue)}
-                onDelete={() => setConfirmDeleteIssue(issue)}
-                onViewActivity={() => setViewingActivityIssue(issue)}
-                deleting={deletingIssueId === issue.id}
-              />
-            ))}
-          </ul>
-        )}
-      </section>
+        </section>
+      </div>
 
       {editingProject && (
         <Modal title="Edit project" onClose={() => setEditingProject(false)}>
@@ -308,7 +338,7 @@ export function ProjectDetailPage() {
       )}
 
       {creatingIssue && (
-        <Modal title="New issue" onClose={() => setCreatingIssue(false)}>
+        <Modal title="New issue" onClose={() => setCreatingIssue(false)} placement="side">
           <IssueForm
             members={memberUsers}
             submitLabel="Create issue"
@@ -319,7 +349,7 @@ export function ProjectDetailPage() {
       )}
 
       {editingIssue && (
-        <Modal title="Edit issue" onClose={() => setEditingIssue(null)}>
+        <Modal title="Edit issue" onClose={() => setEditingIssue(null)} placement="side">
           <IssueForm
             members={memberUsers}
             initialValues={{

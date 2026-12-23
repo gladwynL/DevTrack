@@ -18,6 +18,10 @@ verified against real PostgreSQL, and CI runs on every push/PR.
 | ![Dashboard](docs/screenshots/dashboard.png) | ![Project detail](docs/screenshots/project-detail.png) |
 | **Issue filtering** | **Issue activity history** |
 | ![Issue filters](docs/screenshots/issue-filters.png) | ![Issue activity](docs/screenshots/issue-activity.png) |
+| **Dark theme** | **Sign-in** |
+| ![Project detail in the dark theme](docs/screenshots/project-detail-dark.png) | ![Sign-in page](docs/screenshots/login.png) |
+
+<img src="docs/screenshots/mobile-dashboard.png" alt="Dashboard on a phone" width="280">
 
 All screenshots use seeded demo data, not real user information.
 
