@@ -1,9 +1,12 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { CloseIcon } from './Icons'
 
 interface ModalProps {
   title: string
   onClose: () => void
   children: ReactNode
+  /** 'side' docks the dialog to the right edge so the page stays readable beside it. */
+  placement?: 'center' | 'side'
   /** Element to focus when the modal opens; defaults to the dialog itself. */
   initialFocusRef?: { current: HTMLElement | null }
 }
@@ -11,7 +14,13 @@ interface ModalProps {
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
-export function Modal({ title, onClose, children, initialFocusRef }: ModalProps) {
+export function Modal({
+  title,
+  onClose,
+  children,
+  placement = 'center',
+  initialFocusRef,
+}: ModalProps) {
   const titleId = useId()
   const dialogRef = useRef<HTMLDivElement>(null)
 
@@ -57,7 +66,7 @@ export function Modal({ title, onClose, children, initialFocusRef }: ModalProps)
   return (
     // Backdrop click-to-close is a mouse convenience; Escape, Tab-trapping,
     // and the close button below keep the dialog fully keyboard-accessible.
-    <div className="modal-backdrop" onClick={onClose}>
+    <div className={`modal-backdrop modal-backdrop-${placement}`} onClick={onClose}>
       <div
         className="modal"
         role="dialog"
@@ -70,7 +79,7 @@ export function Modal({ title, onClose, children, initialFocusRef }: ModalProps)
         <div className="modal-header">
           <h2 id={titleId}>{title}</h2>
           <button type="button" className="modal-close" onClick={onClose} aria-label="Close dialog">
-            ×
+            <CloseIcon />
           </button>
         </div>
         <div className="modal-body">{children}</div>

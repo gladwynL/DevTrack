@@ -5,7 +5,7 @@ export function AppShell() {
   return (
     <div className="app-shell">
       <Header />
-      <main className="app-main">
+      <main>
         <Outlet />
       </main>
     </div>

@@ -1,12 +1,18 @@
 import { Link } from 'react-router-dom'
+import { Brand } from '../components/Brand'
+import { ArrowLeftIcon } from '../components/Icons'
 
 export function NotFoundPage() {
   return (
-    <div className="not-found">
+    <main className="not-found">
+      <Brand />
       <h1>Page not found</h1>
       <p>
-        <Link to="/dashboard">Return to dashboard</Link>
+        <Link to="/dashboard" className="sign-link">
+          <ArrowLeftIcon />
+          Return to dashboard
+        </Link>
       </p>
-    </div>
+    </main>
   )
 }

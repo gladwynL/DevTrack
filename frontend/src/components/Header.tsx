@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { useAuth } from '../features/auth/AuthContext'
+import { Brand } from './Brand'
 import { Button } from './Button'
 
 export function Header() {
@@ -7,17 +8,19 @@ export function Header() {
 
   return (
     <header className="app-header">
-      <Link to="/dashboard" className="brand">
-        DevTrack
-      </Link>
-      {user && (
-        <div className="header-user">
-          <span className="header-user-name">{user.display_name}</span>
-          <Button type="button" variant="ghost" onClick={logout}>
-            Log out
-          </Button>
-        </div>
-      )}
+      <div className="wrap app-header-row">
+        <Link to="/dashboard" className="brand-link">
+          <Brand />
+        </Link>
+        {user && (
+          <div className="header-user">
+            <span className="header-user-name">{user.display_name}</span>
+            <Button type="button" variant="ghost" onClick={logout}>
+              Log out
+            </Button>
+          </div>
+        )}
+      </div>
     </header>
   )
 }
